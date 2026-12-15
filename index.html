@@ -2397,7 +2397,7 @@
         <div class="card-header">
           <div>
             <div class="card-title">Evolución Precio Alquiler Nacional</div>
-            <div class="card-subtitle">€/m²/mes · 2018–2026 · Fotocasa / Idealista</div>
+            <div class="card-subtitle">€/m²/mes · 2018–2026 · Fotocasa / Idealista · línea verde: tope legal a la actualización (%, eje dcho.)</div>
           </div>
           <div class="card-badge red">▲ 49 MESES RÉCORDS</div>
         </div>
@@ -2506,7 +2506,7 @@
           </div>
           <div style="background:rgba(240,90,74,0.07); border-left:3px solid rgba(240,90,74,0.5); border-radius:4px; padding:10px 13px;">
             <div style="font-family:'DM Mono',monospace; font-size:10px; color:var(--red); letter-spacing:1px; margin-bottom:4px;">TOPES DE ACTUALIZACIÓN</div>
-            <div style="font-size:12px; color:var(--text2); line-height:1.6;">Hasta dic. 2024 el tope fue el <strong style="color:var(--text);">IPC limitado al 3%</strong>. Desde enero 2025 aplica el <strong style="color:var(--text);">IRAV (Índice de Referencia de Arrendamientos de Vivienda)</strong>, publicado mensualmente por el INE. En 2025 osciló entre <strong style="color:var(--gold);">+1,98% y +2,32%</strong>. El <strong style="color:var(--text);">RDL 8/2026</strong> fijó un tope extraordinario del 2% en marzo de 2026, pero fue <strong style="color:var(--red);">derogado el 28 de abril de 2026</strong>: desde entonces vuelve a aplicarse el IRAV íntegro, que en septiembre de 2026 marcó <strong style="color:var(--red);">nuevo máximo histórico del +2,54%</strong> (INE, 14/10/2026; antes: 2,47% en agosto y 2,49% en julio).</div>
+            <div style="font-size:12px; color:var(--text2); line-height:1.6;">Hasta dic. 2024 el tope fue el <strong style="color:var(--text);">IPC limitado al 3%</strong>. Desde enero 2025 aplica el <strong style="color:var(--text);">IRAV (Índice de Referencia de Arrendamientos de Vivienda)</strong>, publicado mensualmente por el INE. En 2025 osciló entre <strong style="color:var(--gold);">+1,98% y +2,32%</strong>. El <strong style="color:var(--text);">RDL 29/2026</strong> (en vigor desde el 8-oct-2026) volvió a fijar un <strong style="color:var(--green);">tope del 2%</strong> hasta el 31-dic-2027 cuando no hay nuevo pacto entre las partes. Antes, el <strong style="color:var(--text);">RDL 8/2026</strong> fijó un tope extraordinario del 2% en marzo de 2026, pero fue <strong style="color:var(--red);">derogado el 28 de abril de 2026</strong>: desde entonces vuelve a aplicarse el IRAV íntegro, que en septiembre de 2026 marcó <strong style="color:var(--red);">nuevo máximo histórico del +2,54%</strong> (INE, 14/10/2026; antes: 2,47% en agosto y 2,49% en julio).</div>
           </div>
         </div>
       </div>
@@ -2796,7 +2796,7 @@
         <div class="card-header">
           <div>
             <div class="card-title">Evolución del IPC en España</div>
-            <div class="card-subtitle">Variación interanual % · 2018–2026 · INE</div>
+            <div class="card-subtitle">Variación interanual % · 2018–2026 · INE · con tope legal a la actualización del alquiler</div>
           </div>
           <div class="card-badge red">INFLACIÓN</div>
         </div>
@@ -3990,21 +3990,35 @@ function initAlquilerCharts() {
         pointBackgroundColor: red,
         pointRadius: 4,
         pointHoverRadius: 7,
+      },{
+        // Tope legal a la actualización anual de la renta (%), eje derecho. 2018-2021: sin tope numérico, referencia = IPC (punteado);
+        // 2022-2023: 2%; 2024: 3% (Ley de Vivienda); 2025: IRAV (dic 25 = dato de nov; jun/oct 25 sin dato verificado);
+        // mar-abr 26: 2% (RDL 8/2026, caído el 28-abr); may-sep 26: IRAV sin tope; oct 26: 2% (RDL 29/2026, desde 8-oct)
+        label: 'Tope actualización alquiler (%)',
+        data: [1.2, 0.8, -0.5, 3.1, 2, 2, 3, 3, null, null, 2.29, 2, 2, 2.48, 2.44, 2.49, 2.47, 2.54, 2],
+        yAxisID: 'y1',
+        borderColor: green, backgroundColor: 'transparent',
+        stepped: true, spanGaps: true, fill: false, borderWidth: 2.5,
+        pointRadius: 4, pointStyle: 'rectRot', pointBackgroundColor: green,
+        segment: { borderDash: c => c.p1DataIndex <= 3 ? [2,4] : undefined }
       }]
     },
     options: {
       responsive: true,
       plugins: {
-        legend: { display: false },
+        legend: { display: true, labels: { color: text2 } },
         tooltip: {
           backgroundColor: '#0f1724', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1,
-          callbacks: { label: ctx => ` Alquiler: ${ctx.parsed.y} €/m²/mes` }
+          callbacks: { label: ctx => ctx.datasetIndex === 1
+            ? (ctx.dataIndex <= 3 ? ` Tope alquiler: sin tope (referencia IPC ${ctx.parsed.y}%)` : ` Tope actualización alquiler: ${ctx.parsed.y}%`)
+            : ` Alquiler: ${ctx.parsed.y} €/m²/mes` }
         },
         annotation: {}
       },
       scales: {
         x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: text2 } },
-        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: text2, callback: v => v + '€' } }
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: text2, callback: v => v + '€' } },
+        y1: { position: 'right', grid: { drawOnChartArea: false }, ticks: { color: green, callback: v => v + '%' }, title: { display: true, text: 'Tope actualización %', color: green, font: { size: 10 } } }
       }
     }
   });
@@ -4454,6 +4468,14 @@ function initInversionCharts() {
         data: [1.8, 2.1, 1.0, 1.6, 4.2, 6.8, 8.3, 8.4, 8.2],
         borderColor: blue2, backgroundColor: 'transparent',
         tension: 0.4, borderWidth: 2, borderDash: [3,3], pointRadius: 3
+      },{
+        // Tope legal a la actualización anual de la renta (%). 2018-2021: sin tope numérico, referencia = IPC (trazo punteado);
+        // 2022-2023: 2% (RDL 6/2022, 11/2022, 20/2022); 2024: 3% (Ley de Vivienda); 2025: IRAV (nov); ago-sep 26: IRAV sin tope; oct-nov 26: 2% (RDL 29/2026)
+        label: 'Tope actualización alquiler',
+        data: [1.2, 0.8, -0.5, 3.1, 2, 2, 3, 2.29, 2.47, 2.54, 2, 2],
+        borderColor: green, backgroundColor: 'transparent',
+        stepped: true, borderWidth: 2.5, pointRadius: 4, pointStyle: 'rectRot',
+        segment: { borderDash: c => c.p1DataIndex <= 3 ? [2,4] : undefined }
       }]
     },
     options: {
@@ -4461,7 +4483,7 @@ function initInversionCharts() {
       interaction: { mode:'index', intersect:false },
       plugins: {
         legend: { labels:{ color:text2 } },
-        tooltip: { ...tipOpts, callbacks:{ label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}%` } }
+        tooltip: { ...tipOpts, callbacks:{ label: ctx => ctx.dataset.label === 'Tope actualización alquiler' && ctx.dataIndex <= 3 ? ` ${ctx.dataset.label}: sin tope (referencia IPC ${ctx.parsed.y}%)` : ` ${ctx.dataset.label}: ${ctx.parsed.y}%` } }
       },
       scales: {
         x: { grid:{ color:gridC }, ticks:{ color:text2 } },
@@ -5149,7 +5171,7 @@ function initInversionCharts() {
     'macro-euribor':        { title: 'Euríbor 12 Meses · Oct 2026',          body: 'El euríbor cerró octubre en el <strong>3,239%</strong> de media mensual (22 sesiones), ligeramente por debajo de septiembre, cuya media oficial confirmó el Banco de España el 1/10 en el <strong>3,247%</strong>, máximo del año y casi 30 pb por encima de agosto (2,954%). La subida de tipos del BCE del 10 de septiembre disparó el índice: el 14 de septiembre saltó 15 pb en una sola sesión. En cotización diaria llegó al <strong>3,379%</strong>. Desde el máximo de <strong>4,16% en octubre 2023</strong> había bajado al 2,2% a principios de 2026: ha rebotado más de 100 pb en nueve meses.', source: 'Banco de España · EuriborDiario · Oct 2026' },
     'macro-bce':            { title: 'Tipo de Interés BCE · Sep 2026',        body: 'El BCE <strong>subió 25 pb el 10 de septiembre</strong>: la facilidad de depósito queda en el <strong>2,50%</strong>, las operaciones principales de financiación en el <strong>2,65%</strong> y la facilidad marginal de crédito en el <strong>2,90%</strong>, con efectos desde el 16 de septiembre. Es la segunda subida de 2026 tras la de junio. El Consejo de Gobierno justificó la decisión en que el conflicto en Oriente Próximo mantiene presiones inflacionistas y la inflación seguirá muy por encima del objetivo del 2% durante un período prolongado.', source: 'BCE · 10 septiembre 2026' },
     'macro-bono':           { title: 'Bono del Estado España 10 Años',        body: 'El bono soberano español a 10 años cotiza en torno al <strong>3.55%</strong>, siendo la referencia clave de rentabilidad "libre de riesgo" en España. La rentabilidad bruta del alquiler (<strong>6.7%</strong>) lo supera con holgura, lo que sigue justificando la inversión inmobiliaria frente a la renta fija.', source: 'Banco de España / mercado secundario · Jul 2026' },
-    'chart-ipc-evolucion':  { title: 'Evolución del IPC en España',           body: 'Desde el pico inflacionario del <strong>+10.8% en julio 2022</strong> (guerra de Ucrania + energía), la inflación descendió hasta el 2,3% a principios de 2026, pero la guerra contra Irán y el cierre intermitente de Ormuz la han devuelto al <strong>+4,9% en septiembre 2026</strong> (adelantado INE), máximo en más de tres años. La subyacente ya acompaña (+3,1%), señal de que el shock se está trasladando al resto de la cesta. La inflación del alquiler sigue siendo estructuralmente más alta que el IPC general.', source: 'INE · 2018–2026' },
+    'chart-ipc-evolucion':  { title: 'Evolución del IPC en España',           body: 'Desde el pico inflacionario del <strong>+10.8% en julio 2022</strong> (guerra de Ucrania + energía), la inflación descendió hasta el 2,3% a principios de 2026, pero la guerra contra Irán y el cierre intermitente de Ormuz la han devuelto al <strong>+4,9% en septiembre 2026</strong> (adelantado INE), máximo en más de tres años. La subyacente ya acompaña (+3,1%), señal de que el shock se está trasladando al resto de la cesta. La inflación del alquiler sigue siendo estructuralmente más alta que el IPC general. <strong>Línea verde, tope a la actualización anual de la renta:</strong> hasta marzo de 2022 no había tope numérico (se actualizaba por el índice pactado o, por defecto, el IPC; el trazo punteado muestra esa referencia), <strong>2% desde el 31-mar-2022 y durante 2023</strong> (RDL 6/2022, 11/2022 y 20/2022), <strong>3% en 2024</strong> (Ley de Vivienda), el <strong>IRAV</strong> desde 2025 (2,29% en nov.) y de nuevo un <strong>tope del 2%</strong> con el RDL 29/2026 (en vigor desde el 8-oct-2026, para actualizaciones hasta el 31-dic-2027; aplica sin nuevo pacto entre las partes). Entre la caída del RDL 8/2026 (28-abr) y el 8-oct no hubo tope y rigió el IRAV íntegro. Fuentes: BOE, OCU, Moncloa, Idealista; el alcance exacto del RDL 29/2026 conviene contrastarlo en el BOE.', source: 'INE · BOE · 2018–2026' },
     'chart-ipc-vs-vivienda':{ title: 'IPC vs Vivienda vs Alquiler vs Salario', body: 'Desde 2018, el precio de la vivienda ha subido un <strong>+65%</strong>, el alquiler un <strong>+53%</strong> y el IPC acumulado un <strong>+22%</strong>. El salario medio neto solo creció un <strong>+14%</strong>. Esta divergencia explica la pérdida de accesibilidad: el esfuerzo para comprar o alquilar se ha más que duplicado en términos reales.', source: 'INE / Idealista / Fotocasa · 2018–2026' },
     'chart-euribor':        { title: 'Evolución del Euríbor 12 Meses',        body: 'El euríbor estuvo en terreno <strong>negativo de 2015 a 2022</strong>, lo que generó una ola de hipotecas variables muy baratas. El brutal ciclo alcista del BCE (2022–2023) lo llevó al <strong>4,16%</strong>. Tras bajar a mínimos del 2,2% a principios de 2026, ha rebotado hasta el <strong>3,247%</strong> en septiembre de 2026, máximo del año, y se mantiene en el 3,239% en octubre. La subida de tipos del BCE del 10 de septiembre rompió la resistencia del 3%: en cotización diaria el índice alcanzó el 3,379%.', source: 'Banco de España · 2018–2026' },
     'chart-ipc-componentes':{ title: 'IPC por Componentes · Mayo 2026',      body: 'El <strong>alquiler de vivienda</strong> sigue siendo uno de los componentes que más presiona la inflación, muy por encima del nivel general. El conflicto en Oriente Próximo ha presionado al alza el componente energético durante la primavera, aunque la tregua entre EEUU e Irán de junio ha empezado a relajar esa presión.', source: 'INE · Mayo 2026' },
